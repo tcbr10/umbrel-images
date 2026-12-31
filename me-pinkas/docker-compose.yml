@@ -21,7 +21,7 @@ services:
       PROXY_AUTH_ADD: "false"
 
   web:
-    image: ghcr.io/tcbr10/self-system:0.1.0@sha256:a9a42f82bc8c47b3e0574a00836145fbf12d76851f7151304a9951e53fb7a827
+    image: ghcr.io/tcbr10/self-system:0.1.1@sha256:0332f36530b0ad90ce94408617858915bf7d568fd156ab67e78eb0f0131e399c
     user: "1000:1000"
     restart: on-failure
     stop_grace_period: 30s
@@ -51,7 +51,7 @@ services:
 
   # Background jobs: reminders, mail and folder intake, calendar sync, nightly encrypted backup.
   worker:
-    image: ghcr.io/tcbr10/self-system:0.1.0@sha256:a9a42f82bc8c47b3e0574a00836145fbf12d76851f7151304a9951e53fb7a827
+    image: ghcr.io/tcbr10/self-system:0.1.1@sha256:0332f36530b0ad90ce94408617858915bf7d568fd156ab67e78eb0f0131e399c
     user: "1000:1000"
     restart: on-failure
     stop_grace_period: 30s
@@ -85,8 +85,10 @@ services:
 
   # Calendar and contacts server. Phones and computers connect to it directly on port 5232.
   # It starts after the web container, which creates the users file on first run.
+  # Pinned to a digest because the upstream tags (latest, 3, 3.9) are rebuilt and moved
+  # every day; this is the build of 2026-12-31. Bump it deliberately, after testing.
   radicale:
-    image: tomsquest/docker-radicale:latest
+    image: tomsquest/docker-radicale:3.9@sha256:63471b138063d0e76900b3a11820f19e22d16d57a70fe7fd0fe0bc1b59092097
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
