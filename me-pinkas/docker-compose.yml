@@ -1,0 +1,108 @@
+version: "3.7"
+
+# Umbrel packaging of הפנקס. The same image runs every role (see docker/entrypoint.sh).
+# Umbrel provides: APP_DATA_DIR, APP_PASSWORD, APP_SEED, DEVICE_DOMAIN_NAME.
+# Containers are addressed by their full names (<app-id>_<service>_1) because Umbrel
+# also attaches apps to a shared network where short service names could collide.
+#
+# Memory limits keep the app from crowding other apps on a small server.
+# Secrets are not in this file: the database password is Umbrel's per-app seed, the
+# first-run setup code is the app password Umbrel shows, and the rest (calendar password,
+# push keys, backup passphrase) is generated on first start into data/config/generated.env.
+# Connections are set by the user in data/config/pinkas.env.
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: me-pinkas_web_1
+      APP_PORT: 3000
+      # The app has its own passkey login, and the MCP endpoint, quick capture and
+      # emergency access authenticate on their own, so they must open without an Umbrel login.
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: ghcr.io/tcbr10/self-system:0.1.0@sha256:a9a42f82bc8c47b3e0574a00836145fbf12d76851f7151304a9951e53fb7a827
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    mem_limit: 640m
+    environment: &app-env
+      APP_ROLE: web
+      TZ: Asia/Jerusalem
+      DATABASE_URL: postgres://pinkas:${APP_SEED}@me-pinkas_db_1:5432/pinkas
+      # Defaults for the local network; override both in pinkas.env when using Tailscale or HTTPS.
+      APP_ORIGIN: http://${DEVICE_DOMAIN_NAME}:3940
+      DAV_PUBLIC_URL: http://${DEVICE_DOMAIN_NAME}:5232
+      SETUP_TOKEN: ${APP_PASSWORD}
+      DAV_URL: http://me-pinkas_radicale_1:5232/
+      DAV_USER: family
+      CONFIG_DIR: /data/config
+      LOCAL_STORAGE_DIR: /data/files
+      BACKUP_DIR: /data/backups
+      RADICALE_USERS_FILE: /data/radicale-users/users
+    volumes: &app-volumes
+      - ${APP_DATA_DIR}/data/config:/data/config
+      - ${APP_DATA_DIR}/data/files:/data/files
+      - ${APP_DATA_DIR}/data/backups:/data/backups
+      - ${APP_DATA_DIR}/data/radicale-users:/data/radicale-users
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Background jobs: reminders, mail and folder intake, calendar sync, nightly encrypted backup.
+  worker:
+    image: ghcr.io/tcbr10/self-system:0.1.0@sha256:a9a42f82bc8c47b3e0574a00836145fbf12d76851f7151304a9951e53fb7a827
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    mem_limit: 448m
+    environment:
+      <<: *app-env
+      APP_ROLE: worker
+    volumes: *app-volumes
+    depends_on:
+      web:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: on-failure
+    stop_grace_period: 1m
+    mem_limit: 256m
+    environment:
+      POSTGRES_USER: pinkas
+      POSTGRES_PASSWORD: ${APP_SEED}
+      POSTGRES_DB: pinkas
+      # Sub-directory, because the mounted folder is created by Umbrel and is not empty.
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pinkas -d pinkas"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Calendar and contacts server. Phones and computers connect to it directly on port 5232.
+  # It starts after the web container, which creates the users file on first run.
+  radicale:
+    image: tomsquest/docker-radicale:latest
+    user: "1000:1000"
+    restart: on-failure
+    mem_limit: 128m
+    command:
+      - /venv/bin/radicale
+      - --hosts=0.0.0.0:5232
+      - --auth-type=htpasswd
+      - --auth-htpasswd-filename=/users/users
+      - --auth-htpasswd-encryption=autodetect
+      - --storage-filesystem-folder=/data/collections
+      - --logging-level=warning
+    volumes:
+      - ${APP_DATA_DIR}/data/radicale:/data
+      - ${APP_DATA_DIR}/data/radicale-users:/users:ro
+    ports:
+      - "5232:5232"
+    depends_on:
+      web:
+        condition: service_healthy

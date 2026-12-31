@@ -1,0 +1,38 @@
+manifestVersion: 1
+id: me-pinkas
+category: files
+name: הפנקס
+version: "0.1.0"
+tagline: A private household information system, in Hebrew
+icon: https://raw.githubusercontent.com/tcbr10/umbrel-images/master/me-pinkas/icon.svg
+description: >-
+  One private place for a household's information, in Hebrew and right-to-left:
+  tithe (maaser) calculation from bank statements, documents with automatic intake,
+  tasks, a Hebrew and Gregorian calendar, reminders, contacts, expenses and recurring
+  charges, registers (insurance, warranties, loans, vehicles, health), notes, lists,
+  a yearly tax folder and an emergency kit.
+
+
+  Calendars and contacts sync to phones and computers over CalDAV/CardDAV on port 5232.
+  All data stays on your Umbrel.
+
+
+  First run: open the app and create the first user with the setup code shown here as
+  the default password. Connections (ownCloud, mail intake, WhatsApp, Claude) are set in
+  data/config/pinkas.env inside the app's data folder.
+releaseNotes: >-
+  First release.
+developer: tcbr10
+website: https://github.com/tcbr10/self-system
+dependencies: []
+repo: https://github.com/tcbr10/self-system
+support: https://github.com/tcbr10/self-system/issues
+port: 3940
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+# Umbrel shows the per-app generated password; the app uses it as the first-run setup code.
+deterministicPassword: true
+submitter: tcbr10
+submission: https://github.com/tcbr10/self-system
