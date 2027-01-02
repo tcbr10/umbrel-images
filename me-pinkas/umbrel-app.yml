@@ -2,7 +2,7 @@ manifestVersion: 1
 id: me-pinkas
 category: files
 name: הפנקס
-version: "0.1.1"
+version: "0.2.1"
 tagline: A private household information system, in Hebrew
 icon: https://raw.githubusercontent.com/tcbr10/umbrel-images/master/me-pinkas/icon.svg
 description: >-
@@ -21,12 +21,12 @@ description: >-
   the default password. Connections (ownCloud, mail intake, WhatsApp, Claude) are set in
   data/config/pinkas.env inside the app's data folder.
 releaseNotes: >-
-  Bank statement notes are now read and shown: the bank's note and extended-description
-  columns appear under each transaction in the maaser review, past settlements and
-  expenses, and fixed rules and the assistant search them too. Upload an older file again
-  to add the notes to transactions that are already in the system; nothing is duplicated.
-  The download is much smaller (about a quarter of a gigabyte instead of over a gigabyte),
-  and the calendar server is pinned to a fixed build.
+  A refreshed interface that keeps the familiar ledger look. The home screen now gathers
+  everything that waits for a decision (overdue tasks, documents, uncategorised expenses,
+  the pending maaser settlement and upcoming renewals) into one list, with one-click
+  actions that can be undone and details that open beside the list. The quick line
+  understands dates, times and donations, the day's zmanim sit on a single axis, the side
+  menu can collapse, and phones get a bottom navigation bar. No data changes.
 developer: tcbr10
 website: https://github.com/tcbr10/self-system
 dependencies: []

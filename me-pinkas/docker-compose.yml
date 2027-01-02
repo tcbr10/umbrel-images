@@ -21,7 +21,7 @@ services:
       PROXY_AUTH_ADD: "false"
 
   web:
-    image: ghcr.io/tcbr10/self-system:0.1.1@sha256:0332f36530b0ad90ce94408617858915bf7d568fd156ab67e78eb0f0131e399c
+    image: ghcr.io/tcbr10/self-system:0.2.1@sha256:8f858b133c2db3803432df5fcf0507874b1a4686e330bd9df6735fa2381dc7bc
     user: "1000:1000"
     restart: on-failure
     stop_grace_period: 30s
@@ -51,7 +51,7 @@ services:
 
   # Background jobs: reminders, mail and folder intake, calendar sync, nightly encrypted backup.
   worker:
-    image: ghcr.io/tcbr10/self-system:0.1.1@sha256:0332f36530b0ad90ce94408617858915bf7d568fd156ab67e78eb0f0131e399c
+    image: ghcr.io/tcbr10/self-system:0.2.1@sha256:8f858b133c2db3803432df5fcf0507874b1a4686e330bd9df6735fa2381dc7bc
     user: "1000:1000"
     restart: on-failure
     stop_grace_period: 30s
